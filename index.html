@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        <input type="text" id="ville" placeholder="Entrez une ville">
+        <button onclick="voirMeteo()">Voir la météo</button>
+        <div id="meteo"></div>
+    </div>
+    <script>
+        // Fonction appelée quand on clique sur le bouton "Voir la météo"
+        function voirMeteo() {
+            // Récupère la valeur de l'input "ville"
+            // Si le champ est vide, utilise 'Paris' par défaut
+            const ville = document.getElementById('ville').value || 'Paris';
+                  // Encode le nom de la ville pour gérer les espaces et caractères spéciaux
+                // Exemple: "Marseille" -> "Marseille", "New York" -> "New%20York"
+                // Requête fetch vers l'API wttr.in avec le format JSON (j1)
+                fetch(`https://wttr.in/${encodeURIComponent(ville)}?format=j1`)
+                    // Première .then : convertit la réponse en JSON
+                    .then(response => response.json())
+                    // Deuxième .then : traite les données JSON reçues
+                    .then(data => {
+                        // Récupère les conditions météorologiques actuelles (premier élément du tableau)
+                        const weather = data.current_condition[0];
+                        // Récupère l'URL de l'icône météo (soleil, nuage, pluie, etc.)
+                        // weatherIconUrl est un tableau, on prend le premier élément et sa propriété .value
+                        const iconUrl = weather.weatherIconUrl[0].value; 
+                        // Récupère la température en degrés Celsius
+                        const temp = weather.temp_C;
+                        // Affiche dans la div "meteo" une image + la température
+                        // innerHTML permet d'insérer du HTML (contrairement à innerText)
+                        document.getElementById('meteo').innerHTML = `
+                            <img src="${iconUrl}" alt="Météo" style="width: 60px; height: 60px;">
+                            <span>${temp}°C</span>
+                        `;
+                    })
+                    // .catch : gère les erreurs (ville introuvable, problème réseau, etc.)
+                    // Affiche une alerte avec le message d'erreur
+                    .catch(error => alert('Erreur AJAX : ' + error));
+        }
+
+    </script>
+</body>
+</html>
